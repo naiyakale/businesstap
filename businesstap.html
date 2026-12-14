@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glow Up Unisex Salon &amp; Spa | businesstap</title>
+<meta name="claude:search" content="A mobile NFC review card page for a salon. Visitors rate their visit, pick highlights to draft a review, and open WhatsApp, Instagram, directions or the catalogue. Black header card with white panels.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#0b0b0c;--mute:#62626b;--line:#e4e4e7;--go:#047857;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070708;--card:#161618;--ink:#f4f4f5;--mute:#a1a1aa;--line:#2e2e33;--go:#34d399;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#070708;--card:#161618;--ink:#f4f4f5;--mute:#a1a1aa;--line:#2e2e33;--go:#34d399;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,sans-serif}
+main{max-width:460px;margin:auto;padding:14px}
+h1,h2{font-family:'Plus Jakarta Sans',sans-serif;margin:0;line-height:1.25}
+h1{font-size:19px}h2{font-size:16px;margin-bottom:8px}
+section,header{border-radius:24px;padding:18px;margin-bottom:12px;background:var(--card);border:1px solid var(--line)}
+header{background:#0b0b0c;color:#fff}
+header p{margin:4px 0 14px;color:#c4c4cc}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+a.act,button{font:600 13px Inter,sans-serif;border-radius:12px;padding:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:center;text-decoration:none}
+header a.act{background:#1d1d20;border-color:#333;color:#fff}
+.stars{display:flex;justify-content:center}
+.stars button{border:0;background:none;font-size:34px;padding:2px 6px;color:#f5b301}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border-radius:99px;padding:7px 12px}
+button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+textarea{width:100%;min-height:90px;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.go{display:block;width:100%;margin-top:8px;background:var(--ink)!important;color:var(--card)!important}
+small{color:var(--mute)}#msg{color:var(--go);min-height:20px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 id="name"></h1>
+  <p id="area"></p>
+  <div class="grid" id="actions"></div>
+</header>
+<section>
+  <h2>How was your experience today?</h2>
+  <div class="stars" id="stars" role="group" aria-label="Star rating"></div>
+  <small>Choose the same stars again on Google.</small>
+</section>
+<section>
+  <h2>Need help writing?</h2>
+  <small>Tap only what was true for you, then edit the words.</small>
+  <div class="chips" id="chips" style="margin-top:10px"></div>
+  <button class="go" id="draft" style="margin:0 0 8px">Write a draft for me</button>
+  <textarea id="text" aria-label="Your review" placeholder="Write your review here"></textarea>
+  <button class="go" id="google">Copy and open Google reviews</button>
+  <p id="msg" role="status"></p>
+</section>
+<section>
+  <h2>Tell the owner privately</h2>
+  <small>Anything we should fix? Send it on WhatsApp.</small>
+  <button class="go" id="private">Message the owner</button>
+</section>
+</main>
+<script>
+// Edit these details for each business
+const SHOP={name:"Glow Up Unisex Salon & Spa",area:"Wagholi, Pune",whatsapp:"910000000000",instagram:"https://www.instagram.com/",catalogue:"https://example.com/",googleReview:""};
+const $=id=>document.getElementById(id);
+$('name').textContent=SHOP.name;$('area').textContent=SHOP.area;
+const q=encodeURIComponent(SHOP.name+" "+SHOP.area);
+const links={
+ WhatsApp:SHOP.whatsapp&&"https://wa.me/"+SHOP.whatsapp,
+ Instagram:SHOP.instagram,
+ Directions:"https://www.google.com/maps/search/?api=1&query="+q,
+ Catalogue:SHOP.catalogue};
+for(const[k,u]of Object.entries(links)){
+ const a=document.createElement('a');a.className='act';a.textContent=k;
+ if(u){a.href=u;a.target='_blank';a.rel='noopener'}else{a.href='#';a.onclick=e=>{e.preventDefault();alertMsg(k+" link isn’t added yet.")}}
+ $('actions').append(a);
+}
+function alertMsg(t){$('msg').textContent=t;$('msg').scrollIntoView({block:'nearest'})}
+for(let i=1;i<=5;i++){
+ const b=document.createElement('button');b.textContent='☆';b.ariaLabel=i+' stars';
+ b.onclick=()=>[...$('stars').children].forEach((s,n)=>{s.textContent=n<i?'★':'☆';s.setAttribute('aria-label',(n+1)+' stars'+(n+1===i?', selected':''))});
+ $('stars').append(b);
+}
+const H={"Friendly staff":"The staff were friendly.","Clean space":"The place was clean.","Good styling":"I liked the styling.","Fair price":"The price felt fair.","Long wait":"I had to wait a long time.","Could improve":"Some things could be better."};
+for(const k in H){
+ const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+  const t=$('text');t.value=on?(t.value+' '+H[k]).trim():t.value.replace(H[k],'').replace(/\s{2,}/g,' ').trim()};
+ $('chips').append(b);
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+$('draft').onclick=()=>{
+ const got=[...$('chips').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>H[b.textContent]).sort(()=>Math.random()-.5);
+ if(!got.length)return alertMsg("Tap at least one highlight first.");
+ $('text').value=[pick(["I visited "+SHOP.name+".","Here is how my visit to "+SHOP.name+" went.","Sharing my experience at "+SHOP.name+"."]),...got].join(' ');
+};
+$('google').onclick=()=>{
+ const u=SHOP.googleReview||"https://www.google.com/maps/search/?api=1&query="+q;
+ if($('text').value&&navigator.clipboard)navigator.clipboard.writeText($('text').value).then(()=>alertMsg("Copied. Paste it on Google.")).catch(()=>alertMsg("Copy your text before posting."));
+ window.open(u,'_blank','noopener');
+};
+$('private').onclick=()=>SHOP.whatsapp?window.open("https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent($('text').value),'_blank','noopener'):alertMsg("WhatsApp number isn’t added yet.");
+</script>
+</body>
+</html>
